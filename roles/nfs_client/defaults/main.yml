@@ -1,0 +1,4 @@
+nfs_mounts: []
+# Example, set per host or group:
+# nfs_mounts:
+#   - { src: "10.0.0.20:/exports/shared", path: /mnt/shared, opts: "rw,hard,nfsvers=4.2,_netdev" }

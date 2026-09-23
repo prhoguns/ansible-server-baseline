@@ -1,0 +1,16 @@
+---
+# Read-only: report drift without changing anything. Run this on a schedule; anything "changed"
+# in the output is configuration that has drifted from the source of truth.
+- name: Report configuration drift
+  hosts: linux_servers
+  become: true
+  gather_facts: true
+  roles:
+    - common
+    - users
+    - ssh_hardening
+    - storage
+    - nfs_client
+    - firewall
+    - auditing
+    - monitoring

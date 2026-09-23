@@ -1,0 +1,16 @@
+# Managed by Ansible (roles/ssh_hardening). Do not edit on the host; change the role and re-run.
+# Dropped into sshd_config.d so the distribution's own config keeps working.
+PermitRootLogin {{ ssh_permit_root_login }}
+PasswordAuthentication {{ ssh_password_authentication }}
+PubkeyAuthentication {{ ssh_pubkey_authentication }}
+PermitEmptyPasswords no
+X11Forwarding {{ ssh_x11_forwarding }}
+MaxAuthTries {{ ssh_max_auth_tries }}
+ClientAliveInterval {{ ssh_client_alive_interval }}
+ClientAliveCountMax {{ ssh_client_alive_count_max }}
+LoginGraceTime {{ ssh_login_grace_time }}
+AllowGroups {{ ssh_allow_groups }}
+Banner /etc/issue.net
+LogLevel VERBOSE
+IgnoreRhosts yes
+HostbasedAuthentication no

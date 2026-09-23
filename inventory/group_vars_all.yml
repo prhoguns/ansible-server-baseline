@@ -1,0 +1,3 @@
+# Copy to inventory/group_vars/all.yml when running against real hosts.
+timezone: America/Toronto
+ntp_servers: [0.pool.ntp.org, 1.pool.ntp.org]

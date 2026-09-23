@@ -1,0 +1,53 @@
+---
+- name: Ensure the sudo group exists
+  ansible.builtin.group:
+    name: "{{ sudo_group }}"
+    state: present
+
+- name: Manage user accounts
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    comment: "{{ item.comment | default(omit) }}"
+    groups: "{{ item.groups | default([]) | join(',') or omit }}"
+    append: true
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    state: "{{ item.state | default('present') }}"
+    remove: "{{ item.state | default('present') == 'absent' }}"
+    create_home: "{{ item.state | default('present') == 'present' }}"
+  loop: "{{ managed_users }}"
+  loop_control:
+    label: "{{ item.name }} ({{ item.state | default('present') }})"
+
+- name: Install authorised keys
+  ansible.posix.authorized_key:
+    user: "{{ item.0.name }}"
+    key: "{{ item.1 }}"
+    state: present
+    exclusive: false
+  loop: "{{ managed_users | subelements('ssh_keys', skip_missing=True) }}"
+  when: item.0.state | default('present') == 'present'
+  loop_control:
+    label: "{{ item.0.name }}"
+
+- name: Enforce password ageing policy
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "^{{ item.key }}"
+    line: "{{ item.key }}\t{{ item.value }}"
+    state: present
+  loop:
+    - { key: PASS_MAX_DAYS, value: "{{ password_max_days }}" }
+    - { key: PASS_MIN_DAYS, value: "1" }
+    - { key: PASS_WARN_AGE, value: "14" }
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Require sudo group members to authenticate
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/10-sudo-group
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+    content: |
+      %{{ sudo_group }} ALL=(ALL:ALL) ALL
+      Defaults logfile=/var/log/sudo.log
+      Defaults log_input, log_output

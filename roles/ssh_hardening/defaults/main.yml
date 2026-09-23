@@ -1,0 +1,10 @@
+# Each setting maps to a CIS Benchmark item; tests/test_compliance.sh checks the running config.
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_pubkey_authentication: "yes"
+ssh_x11_forwarding: "no"
+ssh_max_auth_tries: 4
+ssh_client_alive_interval: 300
+ssh_client_alive_count_max: 2
+ssh_login_grace_time: 60
+ssh_allow_groups: sudo

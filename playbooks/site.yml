@@ -1,0 +1,14 @@
+---
+- name: Baseline every Linux server
+  hosts: linux_servers
+  become: true
+  gather_facts: true
+  roles:
+    - common
+    - users
+    - ssh_hardening
+    - storage
+    - nfs_client
+    - firewall
+    - auditing
+    - monitoring

@@ -1,0 +1,30 @@
+---
+- name: Install auditd
+  ansible.builtin.apt:
+    name: [auditd, audispd-plugins]
+    state: present
+
+- name: Deploy audit rules
+  ansible.builtin.copy:
+    dest: /etc/audit/rules.d/99-baseline.rules
+    mode: "0640"
+    content: |
+      # Managed by Ansible (roles/auditing). Maps to CIS 4.1.x: identity, privilege and sshd changes.
+      {% for rule in auditd_rules %}
+      {{ rule }}
+      {% endfor %}
+  notify: Restart auditd
+
+- name: Keep logs for 90 days
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/baseline
+    mode: "0644"
+    content: |
+      /var/log/sudo.log /var/log/auth.log {
+          rotate 90
+          daily
+          missingok
+          compress
+          delaycompress
+          notifempty
+      }

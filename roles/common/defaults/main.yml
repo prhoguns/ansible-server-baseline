@@ -1,0 +1,11 @@
+timezone: America/Toronto
+common_packages:
+  - curl
+  - vim
+  - htop
+  - unzip
+  - ca-certificates
+  - chrony
+  - tzdata
+  - logrotate
+unattended_upgrades: true

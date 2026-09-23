@@ -1,0 +1,34 @@
+---
+# Controlled patching: update caches, apply upgrades, report whether a reboot is required.
+# Run with --limit to stage the rollout. Serial so a bad update cannot take out the whole fleet at once.
+- name: Patch Linux servers
+  hosts: linux_servers
+  become: true
+  serial: 1
+  tasks:
+    - name: Update the package cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: List upgradable packages before patching
+      ansible.builtin.command: apt list --upgradable
+      register: upgradable
+      changed_when: false
+
+    - name: Show what will be upgraded
+      ansible.builtin.debug:
+        msg: "{{ upgradable.stdout_lines[1:] | default(['nothing pending']) }}"
+
+    - name: Apply upgrades
+      ansible.builtin.apt:
+        upgrade: safe
+        autoremove: true
+
+    - name: Check whether a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: Report reboot status
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ 'REBOOT REQUIRED' if reboot_required.stat.exists else 'no reboot needed' }}"

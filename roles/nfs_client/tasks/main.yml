@@ -1,0 +1,17 @@
+---
+- name: Install NFS client tooling
+  ansible.builtin.apt:
+    name: nfs-common
+    state: present
+  when: nfs_mounts | length > 0
+
+- name: Mount NFS shares and persist them
+  ansible.posix.mount:
+    src: "{{ item.src }}"
+    path: "{{ item.path }}"
+    fstype: nfs
+    opts: "{{ item.opts | default('rw,hard,nfsvers=4.2,_netdev') }}"
+    state: mounted
+  loop: "{{ nfs_mounts }}"
+  loop_control:
+    label: "{{ item.path }}"

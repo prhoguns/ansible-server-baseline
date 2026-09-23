@@ -1,0 +1,19 @@
+---
+- name: Install a disk space check that writes to syslog
+  ansible.builtin.copy:
+    dest: /usr/local/bin/check-disk.sh
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      # Managed by Ansible. Warns via logger when any filesystem passes the threshold.
+      THRESHOLD={{ disk_warn_percent }}
+      df -P -x tmpfs -x devtmpfs | awk -v t="$THRESHOLD" 'NR>1 && int($5) >= t {
+        printf "disk-check: %s at %s (threshold %d%%)\n", $6, $5, t
+      }' | while read -r line; do logger -t disk-check -p daemon.warning "$line"; done
+
+- name: Run the disk check every 15 minutes
+  ansible.builtin.cron:
+    name: disk space check
+    minute: "*/15"
+    job: /usr/local/bin/check-disk.sh
+    user: root

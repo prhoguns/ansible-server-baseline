@@ -1,0 +1,2 @@
+disk_warn_percent: 80
+node_exporter_port: 9100

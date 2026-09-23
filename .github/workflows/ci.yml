@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the control node
+        run: docker build -t ansible-control .
+      - name: Syntax check
+        run: docker run --rm -v "$PWD":/work -w /work ansible-control ansible-playbook --syntax-check playbooks/site.yml playbooks/check.yml playbooks/patch.yml
+      - name: Start the lab
+        run: bash tests/lab_up.sh
+      - name: Converge, then prove idempotence
+        run: bash tests/test_idempotence.sh
+      - name: Verify against CIS items
+        run: bash tests/test_compliance.sh

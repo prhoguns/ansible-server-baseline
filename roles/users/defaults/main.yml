@@ -1,0 +1,25 @@
+# Users are declared here, not created by hand on each server. Removing someone from this list and
+# setting state: absent deprovisions them everywhere on the next run.
+managed_users:
+  - name: deploy
+    comment: Deployment automation
+    groups: [sudo]
+    shell: /bin/bash
+    state: present
+    ssh_keys: []
+  - name: philips
+    comment: Philips Rhoguns
+    groups: [sudo, adm]
+    shell: /bin/bash
+    state: present
+    ssh_keys: []
+  - name: contractor
+    comment: Temporary contractor account
+    groups: []
+    shell: /usr/sbin/nologin
+    state: absent          # deprovisioning is the part people forget
+    ssh_keys: []
+
+sudo_group: sudo
+password_max_days: 90
+password_min_len: 14

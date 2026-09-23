@@ -1,0 +1,12 @@
+# Declarative disk layout. On a real host these become LVM volumes; the role is written so the
+# same variables drive both the provisioning and the audit of what is actually mounted.
+storage_lvm_enabled: false          # set true on hosts with a spare disk (see docs/storage.md)
+storage_vg: vg_data
+storage_pvs: [/dev/sdb]
+storage_volumes:
+  - { name: lv_var_log, size: 4G, fstype: ext4, mount: /var/log, opts: "defaults,noatime" }
+  - { name: lv_data,    size: 20G, fstype: xfs, mount: /data,    opts: "defaults,noatime" }
+
+# Separate mounts that should exist with restrictive options even without LVM (CIS 1.1.x).
+storage_tmpfs_mounts:
+  - { path: /dev/shm, opts: "defaults,nodev,nosuid,noexec" }

@@ -1,0 +1,11 @@
+firewall_default_incoming: deny
+firewall_default_outgoing: allow
+# Rules are per server role, so a web box and a database box get different surfaces from one playbook.
+firewall_rules:
+  common:
+    - { port: 22, proto: tcp, comment: ssh }
+  web:
+    - { port: 80, proto: tcp, comment: http }
+    - { port: 443, proto: tcp, comment: https }
+  database:
+    - { port: 5432, proto: tcp, from: 10.0.0.0/8, comment: postgres from internal only }
