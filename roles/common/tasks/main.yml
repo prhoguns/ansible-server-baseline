@@ -15,7 +15,8 @@
   ansible.builtin.systemd:
     name: chrony
     enabled: true
-    state: started
+    # Containers use the host's clock; Ubuntu 26.04's unit refuses to start there (ConditionVirtualization=!container).
+    state: "{{ omit if ansible_facts['virtualization_type'] in ['docker', 'container', 'podman', 'lxc'] else 'started' }}"
   register: chrony_state
   failed_when: false          # container images without systemd running should not fail the play
 
