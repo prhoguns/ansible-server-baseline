@@ -1,4 +1,16 @@
 ---
+# Minimal images (Ubuntu 24.04 cloud and container images) do not always ship cron.
+- name: Install and enable cron for the scheduled check
+  ansible.builtin.apt:
+    name: cron
+    state: present
+
+- name: Start cron
+  ansible.builtin.service:
+    name: cron
+    state: started
+    enabled: true
+
 - name: Install a disk space check that writes to syslog
   ansible.builtin.copy:
     dest: /usr/local/bin/check-disk.sh

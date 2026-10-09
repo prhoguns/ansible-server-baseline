@@ -9,7 +9,7 @@
     name: "{{ item.name }}"
     comment: "{{ item.comment | default(omit) }}"
     groups: "{{ item.groups | default([]) | join(',') or omit }}"
-    append: true
+    append: "{{ (item.groups | default([]) | length > 0) | ternary(true, omit) }}"
     shell: "{{ item.shell | default('/bin/bash') }}"
     state: "{{ item.state | default('present') }}"
     remove: "{{ item.state | default('present') == 'absent' }}"

@@ -6,7 +6,7 @@ Linux server provisioning and hardening as code: users, SSH, firewall, auditing,
 and monitoring, applied from one playbook to servers with different roles — and **verified twice**,
 once by proving the playbook is idempotent and once by inspecting the hosts against CIS Benchmark items.
 
-**Stack:** Ansible 2.18, Ubuntu 22.04 targets, Docker (for the lab), bash.
+**Stack:** Ansible 2.21, Ubuntu 24.04 targets, Docker (for the lab), bash.
 
 ## Proof it works
 
@@ -82,7 +82,7 @@ plugin. The same roles run over SSH against real servers by changing `ansible_co
 ```bash
 git clone https://github.com/prhoguns/ansible-server-baseline.git && cd ansible-server-baseline
 docker build -t ansible-control .          # control node: ansible + docker CLI + collections
-bash tests/lab_up.sh                       # two systemd Ubuntu 22.04 targets: web01, db01
+bash tests/lab_up.sh                       # two systemd Ubuntu 24.04 targets: web01, db01
 bash tests/test_idempotence.sh             # converge, then prove the second run changes nothing
 bash tests/test_compliance.sh              # 41 checks against the running hosts
 ```

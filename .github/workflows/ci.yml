@@ -1,10 +1,13 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
+
 jobs:
   baseline:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the control node
         run: docker build -t ansible-control .
       - name: Syntax check
